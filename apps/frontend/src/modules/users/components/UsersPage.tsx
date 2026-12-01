@@ -21,8 +21,8 @@ export function UsersPageContent() {
 
       <main className="max-w-6xl mx-auto px-4 py-6 sm:px-6 sm:py-8">
         <div className="mb-6">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Пользователи</h1>
-          <p className="text-sm text-slate-500 mt-1">Статусы обновляются каждые 15 секунд</p>
+          <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-3xl">Пользователи</h1>
+          <p className="text-sm text-slate-600 mt-1">Статусы обновляются каждые 15 секунд</p>
         </div>
 
         <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
