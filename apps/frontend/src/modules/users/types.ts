@@ -6,6 +6,7 @@ export interface MonitoredUser {
   login: string;
   status: UserStatus;
   lastSeenAt: string | null;
+  isCurrentUser?: boolean;
 }
 
 export interface UsersQuery {
