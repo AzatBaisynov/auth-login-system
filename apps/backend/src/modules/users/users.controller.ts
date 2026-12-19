@@ -9,15 +9,17 @@ import { UserRole } from './enums/user-role.enum.js';
 export class UsersController {
   constructor(private readonly users: UsersService) {}
 
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
   @Get('by/:login')
-  async findByLogin(@Param('login') login: string){
-    return this.users.findByLogin(login)
+  async findByLogin(@Param('login') login: string) {
+    return this.users.findByLogin(login);
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN)
   @Get('all')
   async getAll() {
-    return this.users.getAll()
+    return this.users.getAll();
   }
 }

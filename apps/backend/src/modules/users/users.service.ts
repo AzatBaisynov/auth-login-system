@@ -11,14 +11,14 @@ export class UsersService {
   ) {}
 
   async findByLogin(login: string) {
-  return this.userRepository
-    .createQueryBuilder('user')
-    .addSelect('user.passwordHash')
-    .where('user.login = :login', { login })
-    .getOne();
-}
+    return this.userRepository
+      .createQueryBuilder('user')
+      .addSelect('user.passwordHash')
+      .where('user.login = :login', { login })
+      .getOne();
+  }
 
-  async getAll(){
-    return this.userRepository.find()
+  async getAll() {
+    return this.userRepository.find();
   }
 }

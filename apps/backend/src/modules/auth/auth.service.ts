@@ -19,11 +19,10 @@ export class AuthService {
       throw new UnauthorizedException('Неверный пароль или логин');
     }
 
-    console.log('User:', user);
-    console.log('PasswordHash:', user.passwordHash);
-    console.log('Body password:', body.password);
-
-    const passwordValid = await argon2.verify(user.passwordHash, body.password);
+    const passwordValid = await argon2.verify(
+      user.passwordHash,
+      body.password,
+    );
 
     if (!passwordValid) {
       throw new UnauthorizedException('Неверный пароль или логин');
@@ -39,7 +38,7 @@ export class AuthService {
     const accessToken = await this.jwtService.signAsync(payload);
 
     return {
-      accessToken: accessToken,
+      accessToken,
       user: {
         id: user.id,
         login: user.login,

@@ -8,6 +8,6 @@ import { UsersController } from './users.controller.js';
   imports: [TypeOrmModule.forFeature([UserEntity])],
   exports: [TypeOrmModule, UsersService],
   providers: [UsersService],
-  controllers: [UsersController]
+  controllers: [UsersController],
 })
 export class UsersModule {}

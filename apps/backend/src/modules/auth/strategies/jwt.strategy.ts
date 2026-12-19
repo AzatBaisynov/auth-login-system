@@ -14,7 +14,9 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     }
 
     super({
-      jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+      jwtFromRequest: ExtractJwt.fromExtractors([
+        (request) => request?.cookies?.accessToken,
+      ]),
       ignoreExpiration: false,
       secretOrKey: secret,
     });
@@ -25,7 +27,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       id: payload.sub,
       login: payload.login,
       role: payload.role,
-      displayName: payload.displayName
+      displayName: payload.displayName,
     };
   }
 }
