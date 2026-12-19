@@ -1,57 +1,90 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { fetchUsersList } from '../api';
-import type { MonitoredUser, UserStatus } from '../types';
+import { useEffect, useState } from 'react';
+import { useDebounce } from '@/shared/lib/useDebounce';
+import { getUsers } from '../api/usersApi';
+import type { StatusFilter, UsersResponse } from '../types';
 
-export type StatusFilter = 'all' | UserStatus;
+const PAGE_SIZE = 20; // ТЗ: 20 строк на странице
+const REFRESH_INTERVAL_MS = 15_000; // ТЗ: обновление каждые 15 секунд
 
 export function useUsers() {
-  const [users, setUsers] = useState<MonitoredUser[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
-  const [isLoading, setIsLoading] = useState(false);
+  const [page, setPage] = useState(1);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [data, setData] = useState<UsersResponse | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const loadUsers = useCallback(async () => {
-    setIsLoading(true);
-    try {
-      setUsers(await fetchUsersList());
-    } catch (error) {
-      console.error('Ошибка при загрузке пользователей:', error);
-    } finally {
-      setIsLoading(false);
-    }
+  const debouncedSearch = useDebounce(searchQuery.trim(), 300);
+
+  // Загрузка: при смене страницы, поиска, фильтра или по кнопке/таймеру
+  useEffect(() => {
+    let active = true;
+
+    getUsers({
+      page,
+      limit: PAGE_SIZE,
+      search: debouncedSearch || undefined,
+      status: statusFilter === 'all' ? undefined : statusFilter,
+    })
+      .then((response) => {
+        if (!active) return;
+        setData(response);
+        setError(null);
+      })
+      .catch((caught: unknown) => {
+        if (!active) return;
+        setError(
+          caught instanceof Error ? caught.message : 'Не удалось загрузить',
+        );
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [page, debouncedSearch, statusFilter, refreshKey]);
+
+  // Автообновление статусов
+  useEffect(() => {
+    const intervalId = setInterval(
+      () => setRefreshKey((key) => key + 1),
+      REFRESH_INTERVAL_MS,
+    );
+    return () => clearInterval(intervalId);
   }, []);
 
-  useEffect(() => {
-    void loadUsers();
+  function changeSearch(value: string) {
+    setSearchQuery(value);
+    setPage(1);
+  }
 
-    const intervalId = setInterval(() => {
-      void loadUsers();
-    }, 15000);
+  function changeStatus(value: StatusFilter) {
+    setStatusFilter(value);
+    setPage(1);
+  }
 
-    return () => clearInterval(intervalId);
-  }, [loadUsers]);
+  function changePage(nextPage: number) {
+    setIsLoading(true);
+    setPage(nextPage);
+  }
 
-  const filteredUsers = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
-
-    return users.filter((user) => {
-      const matchesSearch =
-        !query ||
-        user.name.toLowerCase().includes(query) ||
-        user.login.toLowerCase().includes(query);
-      const matchesStatus = statusFilter === 'all' || user.status === statusFilter;
-
-      return matchesSearch && matchesStatus;
-    });
-  }, [users, searchQuery, statusFilter]);
+  function refresh() {
+    setIsLoading(true);
+    setRefreshKey((key) => key + 1);
+  }
 
   return {
-    filteredUsers,
-    searchQuery,
-    setSearchQuery,
-    statusFilter,
-    setStatusFilter,
+    data,
+    error,
     isLoading,
-    loadUsers,
+    searchQuery,
+    statusFilter,
+    changeSearch,
+    changeStatus,
+    changePage,
+    refresh,
   };
 }

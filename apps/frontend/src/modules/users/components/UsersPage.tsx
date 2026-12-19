@@ -1,47 +1,69 @@
+import { useCurrentUser } from '@/modules/auth/hooks/useCurrentUser';
+import { Pagination } from '@/shared/ui/Pagination';
 import { useUsers } from '../hooks/useUsers';
 import { UsersFilters } from './UsersFilters';
-import { UsersHeader } from './UsersHeader';
-import { UsersPagination } from './UsersPagination';
 import { UsersTable } from './UsersTable';
 
+// Шапку и кнопку «Выйти» рисует ProtectedRoute (AppHeader), здесь только контент
 export function UsersPageContent() {
+  const currentUser = useCurrentUser();
   const {
-    filteredUsers,
-    searchQuery,
-    setSearchQuery,
-    statusFilter,
-    setStatusFilter,
+    data,
+    error,
     isLoading,
-    loadUsers,
+    searchQuery,
+    statusFilter,
+    changeSearch,
+    changeStatus,
+    changePage,
+    refresh,
   } = useUsers();
 
   return (
-    <div className="min-h-screen bg-[#f4f7fa] text-slate-900 font-sans">
-      <UsersHeader />
+    <section className="mx-auto max-w-6xl">
+      <h1 className="text-3xl font-bold tracking-tight text-slate-900">
+        Пользователи
+      </h1>
+      <p className="mt-1 text-sm text-slate-600">
+        Статусы обновляются каждые 15 секунд
+      </p>
 
-      <main className="max-w-6xl mx-auto px-4 py-6 sm:px-6 sm:py-8">
-        <div className="mb-6">
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-3xl">Пользователи</h1>
-          <p className="text-sm text-slate-600 mt-1">Статусы обновляются каждые 15 секунд</p>
-        </div>
+      <div className="mt-6 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+        <UsersFilters
+          searchQuery={searchQuery}
+          onSearchChange={changeSearch}
+          statusFilter={statusFilter}
+          onStatusChange={changeStatus}
+          isLoading={isLoading}
+          onRefresh={refresh}
+        />
 
-        <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-          <UsersFilters
-            searchQuery={searchQuery}
-            onSearchChange={setSearchQuery}
-            statusFilter={statusFilter}
-            onStatusChange={setStatusFilter}
-            isLoading={isLoading}
-            onRefresh={() => void loadUsers()}
-          />
-          <UsersTable users={filteredUsers} />
-          <UsersPagination count={filteredUsers.length} />
-        </div>
+        {error && (
+          <p role="alert" className="px-6 py-3 text-sm text-red-600">
+            {error}. Показаны последние загруженные данные.
+          </p>
+        )}
 
-        <p className="text-xs text-slate-500 mt-4">
-          Онлайн — связь с сервером в последние 90 секунд
-        </p>
-      </main>
-    </div>
+        {!data && isLoading && (
+          <p className="px-6 py-10 text-center">Загрузка...</p>
+        )}
+
+        {data && (
+          <>
+            <UsersTable users={data.items} currentUserId={currentUser.id} />
+            <Pagination
+              page={data.page}
+              limit={data.limit}
+              total={data.total}
+              onPageChange={changePage}
+            />
+          </>
+        )}
+      </div>
+
+      <p className="mt-4 text-xs text-slate-500">
+        Онлайн — связь с сервером в последние 90 секунд
+      </p>
+    </section>
   );
 }
