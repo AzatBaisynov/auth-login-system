@@ -3,9 +3,8 @@ import { useDebounce } from '@/shared/lib/useDebounce';
 import { getUsers } from '../api/usersApi';
 import type { StatusFilter, UsersResponse } from '../types';
 
-const PAGE_SIZE = 20; // ТЗ: 20 строк на странице
-const REFRESH_INTERVAL_MS = 15_000; // ТЗ: обновление каждые 15 секунд
-
+const PAGE_SIZE = 20;
+const REFRESH_INTERVAL_MS = 15_000;
 export function useUsers() {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
@@ -17,7 +16,6 @@ export function useUsers() {
 
   const debouncedSearch = useDebounce(searchQuery.trim(), 300);
 
-  // Загрузка: при смене страницы, поиска, фильтра или по кнопке/таймеру
   useEffect(() => {
     let active = true;
 
@@ -47,7 +45,6 @@ export function useUsers() {
     };
   }, [page, debouncedSearch, statusFilter, refreshKey]);
 
-  // Автообновление статусов
   useEffect(() => {
     const intervalId = setInterval(
       () => setRefreshKey((key) => key + 1),

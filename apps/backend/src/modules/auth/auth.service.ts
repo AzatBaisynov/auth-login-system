@@ -31,14 +31,12 @@ export class AuthService {
       user !== null && (await argon2.verify(user.passwordHash, dto.password));
 
     if (!user || !isPasswordValid) {
-      // TODO: записать LOGIN_FAILED в журнал событий.
       throw new UnauthorizedException('Неверный логин или пароль');
     }
 
     const payload: JWTPayload = { sub: user.id, role: user.role };
     const token = await this.jwtService.signAsync(payload);
 
-    // TODO: создать сессию и записать LOGIN_SUCCESS.
     return {
       token,
       user: {

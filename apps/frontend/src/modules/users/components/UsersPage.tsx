@@ -4,7 +4,6 @@ import { useUsers } from '../hooks/useUsers';
 import { UsersFilters } from './UsersFilters';
 import { UsersTable } from './UsersTable';
 
-// Шапку и кнопку «Выйти» рисует ProtectedRoute (AppHeader), здесь только контент
 export function UsersPageContent() {
   const currentUser = useCurrentUser();
   const {
