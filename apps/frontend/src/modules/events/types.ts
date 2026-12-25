@@ -1,23 +1,30 @@
-export type UserEventType =
-  | 'login_success'
-  | 'login_failed'
-  | 'logout'
-  | 'session_expired';
+import type { Paginated } from '@/shared/api/types';
 
-export interface UserEvent {
+export type AuthEventType =
+  'LOGIN_SUCCESS' | 'LOGOUT' | 'LOGIN_FAILED' | 'SESSION_EXPIRED';
+
+export interface AuthLogEvent {
   id: string;
   occurredAt: string;
-  userId: string | null;
-  userName: string;
-  eventType: UserEventType;
+  eventType: AuthEventType;
+  user: {
+    id: string;
+    login: string;
+    displayName: string;
+  } | null;
+  attemptedLogin: string | null;
   sessionId: string | null;
 }
-
-export interface EventsQuery {
+export interface AuthLogsFilters {
   userId?: string;
-  eventType?: UserEventType;
+  eventType?: AuthEventType;
   from?: string;
   to?: string;
-  page?: number;
-  limit?: number;
 }
+
+export interface AuthLogsQuery extends AuthLogsFilters {
+  page: number;
+  limit: number;
+}
+
+export type AuthLogsResponse = Paginated<AuthLogEvent>;
