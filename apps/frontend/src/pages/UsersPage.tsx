@@ -1,3 +1,5 @@
+import { UsersPageContent } from '@/modules/users';
+
 export function UsersPage() {
-  return <h1 className="text-3xl font-bold">Пользователи</h1>;
+  return <UsersPageContent />;
 }
